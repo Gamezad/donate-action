@@ -1,0 +1,89 @@
+# ============================================================
+# DonateAction Configuration
+# Real-time Donofa donation -> sequential Minecraft commands
+# ============================================================
+
+# Your Donofa API key (from your Donofa dashboard).
+# Keep this secret and never share it publicly.
+api-key: "PUT_YOUR_DONOFA_API_KEY_HERE"
+
+# The target Minecraft player who will receive donation actions.
+# Can also be changed in-game via: /donateaction target <player>
+target-player: "Steve"
+
+# Default currency filter for donations: "ANY", "IRT", "USD", etc.
+# Individual rules can override this value.
+currency: "ANY"
+
+# How rules are selected when a donation matches multiple thresholds:
+#   highest -> Only the highest rule with min-amount <= donation amount runs (default)
+#   all     -> Every rule with min-amount <= donation amount runs
+match-mode: "highest"
+
+# Maximum number of queued donations stored in memory while target player is offline.
+max-queue-size: 100
+
+# Maximum number of recent donation IDs remembered to prevent duplicate executions.
+dedup-cache-size: 500
+
+# Log extra diagnostic information (WebSocket frames, matching details, etc.).
+debug: false
+
+# Donofa WebSocket connection settings (Laravel Reverb / Pusher protocol).
+# Defaults match https://donofa.com/docs — change only if Donofa updates them.
+websocket:
+  host: "wss://ws.donofa.com"
+  app-key: "AF5Ed2JK"
+  reconnect-initial-seconds: 3
+  reconnect-max-seconds: 60
+
+# ============================================================
+# Donation Rules
+#
+# Each rule runs when a paid donation has amount >= min-amount.
+#
+# Sequential delays:
+#   Each step's "delay-seconds" is waited AFTER the previous step.
+#   Example:
+#     step 1: delay-seconds: 0  -> runs immediately
+#     step 2: delay-seconds: 5  -> runs 5 seconds after step 1
+#     step 3: delay-seconds: 3  -> runs 3 seconds after step 2 (8s total)
+#
+# Available placeholders:
+#   [player]   -> Target player name
+#   [pos]      -> Target player's LIVE block position as "x y z" (e.g. 10 64 -20)
+#   [world]    -> Target player's current world name
+#   [donor]    -> Donor name (falls back to "Anonymous")
+#   [amount]   -> Donation amount
+#   [currency] -> Donation currency/type (e.g. IRT, USD)
+#   [message]  -> Donation message (sanitized)
+# ============================================================
+rules:
+  small_donation:
+    min-amount: 10000
+    # currency: "IRT" # Optional per-rule override
+    commands:
+      - command: "tellraw [player] {\"text\":\"[DonateAction] [donor] donated [amount] [currency]!\",\"color\":\"gold\"}"
+        delay-seconds: 0
+      - command: "execute at [player] run particle minecraft:happy_villager ~ ~1 ~ 0.5 0.5 0.5 0.1 25"
+        delay-seconds: 0
+
+  medium_donation:
+    min-amount: 50000
+    commands:
+      - command: "say [donor] just donated [amount] [currency]: [message]"
+        delay-seconds: 0
+      - command: "give [player] minecraft:diamond 3"
+        delay-seconds: 0
+      - command: "execute at [player] run summon minecraft:lightning_bolt [pos]"
+        delay-seconds: 5
+
+  big_donation:
+    min-amount: 100000
+    commands:
+      - command: "title [player] title {\"text\":\"BIG DONATION!\",\"color\":\"aqua\",\"bold\":true}"
+        delay-seconds: 0
+      - command: "give [player] minecraft:golden_apple 5"
+        delay-seconds: 2
+      - command: "execute in [world] run summon minecraft:firework_rocket [pos]"
+        delay-seconds: 5

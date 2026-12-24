@@ -1,0 +1,18 @@
+name: DonateAction
+version: '${project.version}'
+main: ir.gamezad.donateaction.DonateActionPlugin
+api-version: '1.21'
+author: Gamezad
+description: Triggers sequential in-game commands from real-time Donofa donations.
+
+commands:
+  donateaction:
+    description: Manage DonateAction configuration, target player, status, and tests.
+    usage: /donateaction <reload|status|test|target>
+    aliases: [da]
+    permission: donateaction.admin
+
+permissions:
+  donateaction.admin:
+    description: Allows using all DonateAction admin commands.
+    default: op
