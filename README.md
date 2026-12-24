@@ -1,6 +1,6 @@
 # DonateAction
 
-A Paper/Purpur Minecraft plugin (Java 21, Maven) that connects to [Donofa](https://donofa.com/docs) in real time via WebSocket and runs sequential in-game commands when paid donations meet or exceed configured thresholds.
+A Paper/Purpur Minecraft plugin (Java 21, Maven) created by [ColdGame](https://coldgame.ir) that connects to [Donofa](https://donofa.com) in real time via WebSocket and runs sequential in-game commands when paid donations meet or exceed configured thresholds.
 
 ## Features
 
@@ -75,3 +75,9 @@ The compiled plugin JAR will be created at `target/DonateAction-1.0.0.jar`.
 ## GitHub Actions Build
 
 Every push to `main`, pull request, and manual dispatch automatically runs `mvn -B package` on JDK 21 (Temurin) and uploads `target/DonateAction-*.jar` as a downloadable artifact named `DonateAction-JAR`. Pushing a tag matching `v*` (e.g. `v1.0.0`) also creates a GitHub Release with the JAR attached.
+
+## Credits
+
+- **Created by:** [ColdGame](https://coldgame.ir)
+- **Donation platform:** [Donofa](https://donofa.com) ([API Docs](https://donofa.com/docs))
+
